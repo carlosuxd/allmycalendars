@@ -14,6 +14,7 @@ import { addDays, eventEnd, eventStart, fmtRangeTitle, startOfDay, startOfWeek }
 import { Sidebar } from './components/Sidebar'
 import { WeekView } from './components/WeekView'
 import { EventDetails } from './components/EventDetails'
+import { NewMeetingButton } from './components/NewMeetingButton'
 import { SignInWaiting } from './components/SignInWaiting'
 import { reorderByEmail } from '@shared/reorder'
 import { SettingsView, type SettingsSection } from './components/settings/SettingsView'
@@ -317,6 +318,7 @@ export function App(): JSX.Element {
             </span>
           </h1>
           <div className="spacer" />
+          {accounts.length > 0 && <NewMeetingButton accounts={accounts} compact={compactHeader} />}
           {result?.offline && (
             <span className="badge warn">{compactHeader ? 'Offline' : 'Offline · showing saved'}</span>
           )}

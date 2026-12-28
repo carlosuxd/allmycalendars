@@ -76,8 +76,22 @@ function toPlainText(html?: string | null): string | undefined {
     .trim()
 }
 
-function toEvent(e: calendar_v3.Schema$Event, cal: CalendarInfo): CalendarEvent {
+/** Google Calendar's edit page for an event, opened as the given account. */
+export function editUrl(htmlLink: string | null | undefined, accountEmail: string): string | undefined {
+  if (!htmlLink) return undefined
+  try {
+    const eid = new URL(htmlLink).searchParams.get('eid')
+    if (!eid) return undefined
+    return `https://calendar.google.com/calendar/r/eventedit/${encodeURIComponent(eid)}?authuser=${encodeURIComponent(accountEmail)}`
+  } catch {
+    return undefined
+  }
+}
+
+export function toEvent(e: calendar_v3.Schema$Event, cal: CalendarInfo): CalendarEvent {
   const allDay = Boolean(e.start?.date)
+  // organizer.self: this calendar (one of your accounts) organizes the meeting, so it can edit it
+  const editLink = e.organizer?.self ? editUrl(e.htmlLink, cal.accountEmail) : undefined
   return {
     key: `${cal.accountEmail}|${cal.id}|${e.id}`,
     iCalUID: e.iCalUID ?? undefined,
@@ -96,6 +110,8 @@ function toEvent(e: calendar_v3.Schema$Event, cal: CalendarInfo): CalendarEvent 
       self: a.self ?? undefined
     })),
     organizer: e.organizer?.displayName ?? e.organizer?.email ?? undefined,
+    editLink,
+    editAccount: editLink ? cal.accountEmail : undefined,
     color: cal.color,
     calendarName: cal.name,
     accountEmail: cal.accountEmail,
@@ -127,7 +143,7 @@ async function fetchCalendarEvents(cal: CalendarInfo, timeMin: string, timeMax: 
 }
 
 /** The same meeting often shows up in several of your accounts; keep one copy. */
-function dedupe(events: CalendarEvent[]): CalendarEvent[] {
+export function dedupe(events: CalendarEvent[]): CalendarEvent[] {
   const byId = new Map<string, CalendarEvent>()
   const result: CalendarEvent[] = []
   for (const e of events) {
@@ -142,6 +158,11 @@ function dedupe(events: CalendarEvent[]): CalendarEvent[] {
       result.push(e)
     } else {
       if (!first.meetingLink && e.meetingLink) first.meetingLink = e.meetingLink
+      // Keep the organizer's edit page even when another account's copy is the one shown
+      if (!first.editLink && e.editLink) {
+        first.editLink = e.editLink
+        first.editAccount = e.editAccount
+      }
       if (first.accountEmail !== e.accountEmail && !first.alsoIn.includes(e.accountEmail)) first.alsoIn.push(e.accountEmail)
     }
   }

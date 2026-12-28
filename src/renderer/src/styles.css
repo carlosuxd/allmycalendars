@@ -1655,3 +1655,20 @@ button.danger:hover:not(:disabled) {
   display: inline-grid;
   color: var(--success);
 }
+
+/* New meeting (opens Google Calendar) */
+.new-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.new-menu .profile-option {
+  width: 100%;
+}
+.new-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin: 0 9px;
+  border-radius: 50%;
+}

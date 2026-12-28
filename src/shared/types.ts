@@ -43,6 +43,10 @@ export interface CalendarEvent {
   htmlLink?: string
   attendees: Attendee[]
   organizer?: string
+  /** Google Calendar's edit page, set only when one of your accounts organizes the meeting */
+  editLink?: string
+  /** The account that organizes it (opens the edit page in its Chrome profile) */
+  editAccount?: string
   color: string
   calendarName: string
   accountEmail: string

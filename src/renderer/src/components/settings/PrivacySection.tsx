@@ -30,7 +30,8 @@ const PROMISES: { icon: Icon; title: string; body: string }[] = [
     body:
       'The app asks Google for permission to view your calendars and to know your account’s email address, so it can ' +
       'label each account. That’s all. It cannot create, change or delete events, and it cannot read your Gmail, ' +
-      'contacts, Drive or anything else.'
+      'contacts, Drive or anything else. New meeting and Edit in Google Calendar simply open Google Calendar’s ' +
+      'website in your browser, where Google handles the change.'
   },
   {
     icon: ArrowsLeftRightIcon,

@@ -38,7 +38,9 @@ function NextUp({ event: e, onSelect }: { event: CalendarEvent; onSelect(e: Cale
       </button>
       <div className="muted small">{when}</div>
       {e.meetingLink && (
-        <JoinButton url={e.meetingLink} accountEmail={e.accountEmail} label="Join" className="join small-join" />
+        <JoinButton url={e.meetingLink} accountEmail={e.accountEmail} className="join small-join">
+          Join
+        </JoinButton>
       )}
     </div>
   )

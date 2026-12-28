@@ -1,11 +1,22 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { JSX } from 'react'
-import { ArrowSquareOutIcon, CheckIcon, CopyIcon, XIcon } from '@phosphor-icons/react'
+import { ArrowSquareOutIcon, CheckIcon, CopyIcon, PencilSimpleIcon, XIcon } from '@phosphor-icons/react'
 import type { Account, CalendarEvent } from '@shared/types'
 import { accountFullName, accountName } from '../accounts'
 import { fmtRange } from '../dates'
 import { accountDotColor, useDarkMode } from '../color'
-import { JoinButton } from './JoinButton'
+import { JoinButton, OpenInProfileButton } from './JoinButton'
+
+/** Adds ?authuser= so Google opens the page as the right account. */
+function withAccount(url: string, email: string): string {
+  try {
+    const u = new URL(url)
+    u.searchParams.set('authuser', email)
+    return u.toString()
+  } catch {
+    return url
+  }
+}
 
 const RESPONSE: Record<string, string> = {
   accepted: 'Going',
@@ -115,7 +126,6 @@ interface Props {
 /** Meeting details in a card that pops up from the meeting's card in the calendar. */
 export function EventDetails({ event: e, account, onClose }: Props): JSX.Element {
   const dark = useDarkMode()
-  const open = (url: string) => () => void window.api.openExternal(url)
   const popover = useRef<HTMLElement>(null)
   const [pos, setPos] = useState<{ side: Side; left: number; top: number } | null>(null)
   const titleId = `details-title-${useId()}`
@@ -207,7 +217,9 @@ export function EventDetails({ event: e, account, onClose }: Props): JSX.Element
 
       {e.meetingLink && (
         <>
-          <JoinButton url={e.meetingLink} accountEmail={e.accountEmail} label={`Join ${meetingService(e.meetingLink)}`} />
+          <JoinButton url={e.meetingLink} accountEmail={e.accountEmail}>
+            Join {meetingService(e.meetingLink)}
+          </JoinButton>
           <MeetingLink url={e.meetingLink} />
         </>
       )}
@@ -258,10 +270,16 @@ export function EventDetails({ event: e, account, onClose }: Props): JSX.Element
         )}
       </dl>
 
-      {e.htmlLink && (
-        <button className="link-btn" onClick={open(e.htmlLink)}>
-          Open in Google Calendar <ArrowSquareOutIcon size={14} aria-hidden />
-        </button>
+      {e.editLink ? (
+        <OpenInProfileButton url={e.editLink} accountEmail={e.editAccount ?? e.accountEmail} className="link-btn">
+          <PencilSimpleIcon size={14} aria-hidden /> Edit in Google Calendar
+        </OpenInProfileButton>
+      ) : (
+        e.htmlLink && (
+          <OpenInProfileButton url={withAccount(e.htmlLink, e.accountEmail)} accountEmail={e.accountEmail} className="link-btn">
+            Open in Google Calendar <ArrowSquareOutIcon size={14} aria-hidden />
+          </OpenInProfileButton>
+        )
       )}
     </section>
     </>
